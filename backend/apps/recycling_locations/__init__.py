@@ -1,0 +1,1 @@
+"""Recycling locations discovery app."""

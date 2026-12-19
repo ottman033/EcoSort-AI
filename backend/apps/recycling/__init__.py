@@ -1,0 +1,1 @@
+"""Recycling knowledge engine app."""
