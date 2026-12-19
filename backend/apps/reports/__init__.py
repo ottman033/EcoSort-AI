@@ -1,0 +1,1 @@
+"""Waste problem reporting application."""
