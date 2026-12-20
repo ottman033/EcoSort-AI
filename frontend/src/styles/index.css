@@ -42,3 +42,30 @@
     animation: none;
   }
 }
+
+/* Slim, brand-matched scrollbars for internal scroll containers */
+.scroll-slim {
+  scrollbar-width: thin;
+  scrollbar-color: #3E8E63 transparent;
+}
+
+.scroll-slim::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.scroll-slim::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scroll-slim::-webkit-scrollbar-thumb {
+  background: #C5D4CA;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.scroll-slim::-webkit-scrollbar-thumb:hover {
+  background: #3E8E63;
+  background-clip: padding-box;
+}
