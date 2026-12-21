@@ -403,86 +403,87 @@ export default function MarketplacePage() {
       )}
 
       {/* ── Publish modal ── */}
-      <ModalPresence open={publishOpen} onClose={() => setPublishOpen(false)}>
-        <div className="relative overflow-hidden rounded-[24px] border border-[#1E2A22]/10 bg-white p-6 sm:p-8">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-[#D6F27A]/25 blur-3xl" />
+<ModalPresence open={publishOpen} onClose={() => setPublishOpen(false)}>
+  <div className="relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-[24px] border border-[#1E2A22]/10 bg-white">
+    {/* Decorative blob */}
+    <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-[#D6F27A]/25 blur-3xl" />
+
+    {/* ── Fixed header ── */}
+    <div className="relative flex shrink-0 items-start justify-between gap-3 border-b border-[#1E2A22]/5 px-6 py-5 sm:px-8">
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#3E8E63]">
+          Publish
+        </p>
+        <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-[#143A2B]">
+          Publish Material <span className="italic font-serif text-[#3E8E63]">Offer</span>
+        </h2>
+        <p className="mt-1 text-sm text-[#6B776E]">
+          Share sorted recyclables with your local community.
+        </p>
+      </div>
+      <button
+        onClick={() => setPublishOpen(false)}
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#6B776E] transition hover:bg-[#F4F1E8] hover:text-[#143A2B]"
+      >
+        <X className="h-4 w-4" />
+      </button>
+    </div>
+
+    {/* ── Scrollable body ── */}
+    <div className="scroll-slim relative flex-1 overflow-y-auto px-6 py-6 sm:px-8">
+      <SchemaForm
+        fields={fields}
+        values={form}
+        onChange={setForm}
+        onSubmit={createOffer}
+        submitLabel="Publish Listing"
+      >
+        <div>
+          <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.08em] text-[#6B776E]">
+            Optional Photo
+          </label>
 
           <div className="relative">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#3E8E63]">
-                  Publish
-                </p>
-                <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-[#143A2B]">
-                  Publish Material <span className="italic font-serif text-[#3E8E63]">Offer</span>
-                </h2>
-                <p className="mt-1 text-sm text-[#6B776E]">
-                  Share sorted recyclables with your local community.
-                </p>
+            {photoPreview ? (
+              <div className="relative overflow-hidden rounded-2xl border border-[#1E2A22]/10">
+                <img
+                  src={photoPreview}
+                  alt="Offer preview"
+                  className="h-40 w-full object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => { setPhotoPreview(null); setOfferPhoto(null); }}
+                  className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-xl bg-white/95 text-[#143A2B] shadow-lg backdrop-blur transition hover:bg-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
-              <button
-                onClick={() => setPublishOpen(false)}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#6B776E] transition hover:bg-[#F4F1E8] hover:text-[#143A2B]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="mt-6">
-              <SchemaForm
-                fields={fields}
-                values={form}
-                onChange={setForm}
-                onSubmit={createOffer}
-                submitLabel="Publish Listing"
-              >
-                <div>
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.08em] text-[#6B776E]">
-                    Optional Photo
-                  </label>
-
-                  <div className="relative">
-                    {photoPreview ? (
-                      <div className="relative overflow-hidden rounded-2xl border border-[#1E2A22]/10">
-                        <img
-                          src={photoPreview}
-                          alt="Offer preview"
-                          className="h-40 w-full object-cover"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => { setPhotoPreview(null); setOfferPhoto(null); }}
-                          className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-xl bg-white/95 text-[#143A2B] shadow-lg backdrop-blur transition hover:bg-white"
-                        >
-                          <X className="h-4 w-4" />
-                        </button>
-                      </div>
-                    ) : (
-                      <label className="flex h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#1E2A22]/15 bg-[#F4F1E8] text-center transition hover:border-[#3E8E63] hover:bg-white">
-                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#143A2B] text-[#D6F27A]">
-                          <ImageIcon className="h-5 w-5" />
-                        </span>
-                        <span className="text-xs font-semibold text-[#143A2B]">
-                          Click to upload a photo
-                        </span>
-                        <span className="text-[11px] text-[#6B776E]">
-                          JPEG, PNG or WebP
-                        </span>
-                        <input
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp"
-                          onChange={handlePhotoChange}
-                          className="hidden"
-                        />
-                      </label>
-                    )}
-                  </div>
-                </div>
-              </SchemaForm>
-            </div>
+            ) : (
+              <label className="flex h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#1E2A22]/15 bg-[#F4F1E8] text-center transition hover:border-[#3E8E63] hover:bg-white">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#143A2B] text-[#D6F27A]">
+                  <ImageIcon className="h-5 w-5" />
+                </span>
+                <span className="text-xs font-semibold text-[#143A2B]">
+                  Click to upload a photo
+                </span>
+                <span className="text-[11px] text-[#6B776E]">
+                  JPEG, PNG or WebP
+                </span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handlePhotoChange}
+                  className="hidden"
+                />
+              </label>
+            )}
           </div>
         </div>
-      </ModalPresence>
+      </SchemaForm>
+    </div>
+  </div>
+</ModalPresence>
 
       {/* ── Offer detail modal ── */}
       <ModalPresence open={Boolean(selectedOffer)} onClose={() => setSelectedOffer(null)}>
