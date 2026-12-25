@@ -146,6 +146,9 @@ frontend_url = os.getenv("FRONTEND_URL")
 if frontend_url:
     if "://" not in frontend_url:
         frontend_url = f"https://{frontend_url}"
+    scheme, host = frontend_url.split("://", 1)
+    if "." not in host:
+        frontend_url = f"{scheme}://{host}.onrender.com"
     CORS_ALLOWED_ORIGINS.append(frontend_url.rstrip("/"))
 CORS_ALLOW_CREDENTIALS = True
 
