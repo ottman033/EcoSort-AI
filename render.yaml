@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: ecosort-ai-api
+    runtime: python
+    plan: free
+    region: oregon
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --no-input
+    startCommand: python manage.py migrate --noinput && python manage.py seed_ecosort_data && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 2 --timeout 120
+    healthCheckPath: /api/health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: FRONTEND_URL
+        fromService:
+          type: web
+          name: ecosort-ai-frontend
+          property: host
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ecosort-ai-db
+          property: connectionString
+
+  - type: web
+    name: ecosort-ai-frontend
+    runtime: static
+    plan: free
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_HOST
+        fromService:
+          type: web
+          name: ecosort-ai-api
+          property: host
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+
+databases:
+  - name: ecosort-ai-db
+    databaseName: ecosort_ai
+    user: ecosort
+    plan: free
+    region: oregon
