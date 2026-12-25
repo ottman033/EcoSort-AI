@@ -31,6 +31,9 @@ export function AuthProvider({ children }) {
 
   const login = async (credentials) => {
     const { data } = await authApi.login(credentials);
+    if (!data?.token || !data?.user) {
+      throw new Error("Invalid API response from server. Check VITE_API_BASE_URL / Render API URL.");
+    }
     localStorage.setItem("ecosort_token", data.token);
     setUser(data.user);
     return data.user;
@@ -38,6 +41,9 @@ export function AuthProvider({ children }) {
 
   const register = async (payload) => {
     const { data } = await authApi.register(payload);
+    if (!data?.token || !data?.user) {
+      throw new Error("Invalid API response from server. Check VITE_API_BASE_URL / Render API URL.");
+    }
     localStorage.setItem("ecosort_token", data.token);
     setUser(data.user);
     return data.user;

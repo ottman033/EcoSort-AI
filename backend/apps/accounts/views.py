@@ -23,6 +23,7 @@ from .serializers import (
 class RegisterView(APIView):
     """Register a new citizen account and issue an API token."""
 
+    authentication_classes = []
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):
@@ -42,6 +43,7 @@ class RegisterView(APIView):
 class LoginView(APIView):
     """Authenticate a user and return their API token and profile."""
 
+    authentication_classes = []
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):

@@ -150,7 +150,17 @@ if frontend_url:
     if "." not in host:
         frontend_url = f"{scheme}://{host}.onrender.com"
     CORS_ALLOWED_ORIGINS.append(frontend_url.rstrip("/"))
+if os.getenv("RENDER") or os.getenv("RENDER_EXTERNAL_HOSTNAME"):
+    CORS_ALLOWED_ORIGIN_REGEXES = [r"^https://.*\.onrender\.com$"]
 CORS_ALLOW_CREDENTIALS = True
+
+CSRF_TRUSTED_ORIGINS = [
+    origin for origin in CORS_ALLOWED_ORIGINS if origin.startswith(("http://", "https://"))
+]
+if os.getenv("RENDER_EXTERNAL_HOSTNAME"):
+    CSRF_TRUSTED_ORIGINS.append(f"https://{os.environ['RENDER_EXTERNAL_HOSTNAME']}")
+if os.getenv("RENDER") or os.getenv("RENDER_EXTERNAL_HOSTNAME"):
+    CSRF_TRUSTED_ORIGINS.append("https://*.onrender.com")
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [

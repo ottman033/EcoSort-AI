@@ -7,6 +7,7 @@ import {
   Fingerprint, Database, Trash2, Cpu,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { apiBaseUrl } from "../services/api";
 import { DemoBadge, ErrorAlert } from "../components/common/UI";
 
 /* ─────────────────────────  MOTION  ───────────────────────── */
@@ -292,7 +293,19 @@ export function LoginPage() {
       await login(form);
       navigate("/dashboard");
     } catch (err) {
-      setError(err.response?.data?.non_field_errors?.[0] || "Invalid username or password.");
+      const data = err.response?.data;
+      const apiMsg =
+        data?.non_field_errors?.[0] ||
+        data?.detail ||
+        (typeof data === "string" && data.includes("<html")
+          ? `API misconfigured (${apiBaseUrl} returned HTML instead of JSON).`
+          : null);
+      setError(
+        apiMsg ||
+          (!err.response
+            ? `Cannot reach API server (${apiBaseUrl}). Check backend status or CORS settings.`
+            : err.message || "Invalid username or password.")
+      );
     } finally {
       setBusy(false);
     }
@@ -425,7 +438,14 @@ export function RegisterPage() {
       navigate("/dashboard");
     } catch (err) {
       const data = err.response?.data;
-      const firstErr = data && typeof data === "object" ? Object.values(data).flat()[0] : "Registration failed.";
+      const firstErr =
+        data && typeof data === "object"
+          ? Object.values(data).flat()[0]
+          : typeof data === "string" && data.includes("<html")
+          ? `API misconfigured (${apiBaseUrl} returned HTML instead of JSON).`
+          : !err.response
+          ? `Cannot reach API server (${apiBaseUrl}). Check backend status or CORS settings.`
+          : err.message || "Registration failed.";
       setError(String(firstErr));
     } finally {
       setBusy(false);

@@ -384,3 +384,60 @@ PROMPT_PROTOTYPES: List[WastePromptPrototype] = [
         environmental_note="Please retake the photo in good lighting against a clear background.",
     ),
 ]
+
+IMAGENET_WASTE_KEYWORDS: List[tuple[tuple[str, ...], str, str, str, str, str]] = [
+    (("water bottle", "water jug", "pill bottle", "nipple", "pop bottle", "plastic bag", "packet", "bucket", "tub", "washbasin", "soap dispenser"),
+     "plastic", "Plastic Container / Bottle", "Plastic Polymer (PET / HDPE)", "recyclable",
+     "Empty residual liquid or soap and rinse lightly before placing in plastic collection."),
+    (("envelope", "book jacket", "menu", "comic book", "paper towel", "tissue", "toilet tissue", "notebook", "binder"),
+     "paper", "Paper Item", "Cellulose Paper", "recyclable",
+     "Keep dry and separate from food grease or wet organics."),
+    (("carton", "crate", "cardboard", "box"),
+     "cardboard", "Cardboard / Carton Box", "Corrugated Cardboard / Paperboard", "recyclable",
+     "Flatten boxes and remove excess plastic tape before recycling."),
+    (("beer bottle", "wine bottle", "whiskey jug", "goblet", "beer glass", "cocktail shaker", "hourglass", "vase"),
+     "glass", "Glass Bottle / Jar", "Container Glass", "recyclable",
+     "Rinse clean and separate metal caps; do not mix with ceramics or mirrors."),
+    (("can opener", "tin", "pop can", "soda can", "beer can", "frying pan", "wok", "strainer", "ladle", "spatula", "pot", "teapot", "kettle", "hammer", "wrench", "screwdriver", "nail", "screw", "safety pin", "buckle"),
+     "metal", "Metal Can / Hardware", "Aluminum / Steel", "recyclable",
+     "Rinse food/beverage residue; bring scrap metal tools to metal drop-off."),
+    (("banana", "orange", "lemon", "fig", "pineapple", "pomegranate", "strawberry", "apple", "granny smith", "broccoli", "cauliflower", "zucchini", "cucumber", "bell pepper", "mushroom", "corn", "acorn", "espresso", "coffee", "bread", "pizza"),
+     "organic", "Food / Organic Matter", "Biodegradable Organic Matter", "compostable",
+     "Remove plastic stickers or packaging and dispose in composting or green-waste stream."),
+    (("cellular telephone", "cellphone", "iphone", "smartphone", "laptop", "notebook", "desktop computer", "monitor", "screen", "keyboard", "mouse", "printer", "modem", "router", "hard disc", "cassette", "cd player", "radio", "television", "ipod", "joystick", "remote control", "electric fan", "toaster", "microwave", "vacuum", "hair dryer", "iron", "projector"),
+     "electronic", "Electronic Device / Hardware", "Mixed Electronics & Metals", "special_recyclable",
+     "Wipe personal data and take to a dedicated e-waste drop-off or request an e-waste pickup."),
+    (("jersey", "t-shirt", "shirt", "jean", "denim", "sweatshirt", "cardigan", "coat", "jacket", "suit", "sock", "running shoe", "sneaker", "sandal", "loafer", "boot", "backpack", "mailbag", "pillow", "quilt", "towel", "velvet", "wool"),
+     "textile", "Textile / Garment", "Cotton / Synthetic Fabric", "reusable_or_recyclable",
+     "Wash and dry clean wearable garments for donation or textile recycling bins."),
+    (("battery", "power bank", "accumulator", "torch", "flashlight"),
+     "batteries", "Battery / Cell", "Battery Chemicals & Metals", "special_recyclable",
+     "Tape terminals if damaged and drop off at a dedicated battery collection point; never put in household trash."),
+    (("aerosol", "spray", "lighter", "matchstick", "oil filter", "syringe", "medicine chest", "gas mask", "paint"),
+     "hazardous", "Potential Hazardous Item", "Chemical / Pressurized / Medical", "non_recyclable_hazardous",
+     "Keep sealed in original container and route through authorized hazardous waste disposal."),
+    (("ashcan", "trash can", "garbage", "bag", "diaper", "wrapper"),
+     "mixed", "Mixed / Residual Waste", "Composite / Mixed Materials", "non_recyclable",
+     "Separate any clean dry recyclables if safe; place residual items in closed waste bin."),
+]
+
+
+def map_imagenet_label_to_waste(label: str) -> Dict[str, str]:
+    """Map an ImageNet class label from MobileNetV2 to canonical EcoSort waste metadata."""
+    lower = label.lower()
+    for keywords, cat_slug, obj_name, material, rec_status, env_note in IMAGENET_WASTE_KEYWORDS:
+        if any(kw in lower for kw in keywords):
+            return {
+                "category_slug": cat_slug,
+                "detected_object": f"{obj_name} ({label.split(',')[0].strip()})",
+                "main_material": material,
+                "recyclability_status": rec_status,
+                "environmental_note": env_note,
+            }
+    return {
+        "category_slug": "unknown",
+        "detected_object": f"Unclassified Object ({label.split(',')[0].strip()})",
+        "main_material": "Unknown / Unmapped Material",
+        "recyclability_status": "unknown",
+        "environmental_note": "Could not map this visual object confidently to a waste stream. Please select the waste category manually.",
+    }

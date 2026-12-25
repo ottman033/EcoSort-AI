@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import io
 from typing import Optional
 
 from django.db import transaction
+from PIL import Image
 
 from ai.vision.classifier import VisionModelUnavailableError, get_vision_classifier
 from apps.common import validate_uploaded_image
@@ -72,7 +74,9 @@ def classify_and_store_scan(
 
     classifier = get_vision_classifier()
     try:
-        prediction = classifier.predict(scan.image.path)
+        with scan.image.open("rb") as fh:
+            pil_image = Image.open(io.BytesIO(fh.read()))
+        prediction = classifier.predict(pil_image)
     except VisionModelUnavailableError as exc:
         scan.status = WasteScan.Status.FAILED
         scan.error_message = str(exc)

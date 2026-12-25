@@ -50,6 +50,8 @@ class WasteScanListCreateView(APIView):
             return Response({"detail": exc.messages[0] if exc.messages else str(exc)}, status=status.HTTP_400_BAD_REQUEST)
         except VisionModelUnavailableError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        except Exception as exc:
+            return Response({"detail": f"Scan processing failed: {exc}"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
         return Response(
             WasteScanSerializer(scan, context={"request": request}).data,
