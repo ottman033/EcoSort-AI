@@ -80,6 +80,11 @@ npm run dev
 ```
 Open `http://localhost:5173`. API docs (Swagger UI) are served at `http://localhost:8000/api/docs/`.
 
+### Temporary Public Demo Deployment (Render)
+For a short-lived demo, connect this GitHub repository to Render using the root `render.yaml` Blueprint. It creates a free Django API, React static site, and PostgreSQL database; the API applies migrations and seeds demo data when it starts. Render's free web service sleeps when idle, its filesystem is temporary, and its free PostgreSQL database expires after 30 days. Uploaded images and AI model files are not durable, and first-time CLIP inference may exceed free-instance memory. This setup is intended for demonstrations, not production.
+
+The Blueprint passes Render's generated API and frontend hostnames between the services, so custom Render hostnames are supported automatically.
+
 ### Demonstration Accounts (Clearly Labeled Demo Data)
 - **Citizen Demo**: `citizen_demo` / `EcoDemo2026!`
 - **Environmental Admin Demo**: `env_admin_demo` / `EcoAdmin2026!`
