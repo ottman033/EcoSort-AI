@@ -5,12 +5,14 @@ services:
     plan: free
     region: oregon
     rootDir: backend
-    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --no-input
+    buildCommand: pip install --index-url https://download.pytorch.org/whl/cpu torch && pip install -r requirements.txt && python -c "from transformers import AutoImageProcessor, AutoModelForImageClassification; AutoImageProcessor.from_pretrained('google/mobilenet_v2_1.0_224'); AutoModelForImageClassification.from_pretrained('google/mobilenet_v2_1.0_224')" && python manage.py collectstatic --no-input
     startCommand: python manage.py migrate --noinput && python manage.py seed_ecosort_data && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 2 --timeout 120
     healthCheckPath: /api/health/
     envVars:
       - key: PYTHON_VERSION
         value: 3.13.5
+      - key: ECOSORT_CV_MODEL_ID
+        value: google/mobilenet_v2_1.0_224
       - key: DJANGO_SECRET_KEY
         generateValue: true
       - key: DJANGO_DEBUG

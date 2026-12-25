@@ -7,7 +7,7 @@ import {
   ArrowRight, FileText, Trash, ShieldCheck, Layers, Clock,
   ScanLine, RefreshCw, Flag,
 } from "lucide-react";
-import { recyclingApi, scanApi } from "../services/api";
+import { recyclingApi, scanApi, apiBaseUrl } from "../services/api";
 import { Badge, ErrorAlert, SuccessAlert } from "../components/common/UI";
 
 /* ─────────────────────────  TOKENS  ───────────────────────── */
@@ -188,7 +188,10 @@ export default function ScannerPage() {
       setScan(data);
       setManualCategory(data.result?.effective_category_slug || "");
     } catch (err) {
-      setError(err.response?.data?.detail || "Classification failed.");
+      const msg =
+        err.response?.data?.detail ||
+        (!err.response ? `Cannot reach classification API (${apiBaseUrl}).` : "Classification failed.");
+      setError(msg);
     } finally {
       setLoading(false);
     }
