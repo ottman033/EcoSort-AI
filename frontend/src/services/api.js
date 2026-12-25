@@ -1,7 +1,8 @@
 import axios from "axios";
 
+const apiHost = import.meta.env.VITE_API_HOST;
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL
-  || (import.meta.env.VITE_API_HOST ? `https://${import.meta.env.VITE_API_HOST}/api` : "/api");
+  || (apiHost ? `https://${apiHost.includes(".") ? apiHost : `${apiHost}.onrender.com`}/api` : "/api");
 
 const api = axios.create({
   baseURL: apiBaseUrl,
